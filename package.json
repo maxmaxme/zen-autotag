@@ -19,20 +19,20 @@
     "knip": "knip"
   },
   "dependencies": {
-    "imapflow": "^2.2.4",
-    "mailparser": "^3.9.34",
-    "node-html-parser": "^9.0.4",
-    "valibot": "^1.5.0"
+    "imapflow": "^2.12.2",
+    "mailparser": "^3.15.2",
+    "node-html-parser": "^9.0.14",
+    "valibot": "^1.6.0"
   },
   "devDependencies": {
-    "@types/node": "^24.19.1",
+    "@types/node": "^24.19.4",
     "@vitest/coverage-v8": "^5.0.3",
-    "eslint-plugin-sonarjs": "^4.2.2",
-    "knip": "^6.39.0",
-    "lefthook": "^2.1.16",
+    "eslint-plugin-sonarjs": "^4.2.3",
+    "knip": "^6.53.0",
+    "lefthook": "^2.3.1",
     "oxfmt": "^0.81.0",
-    "oxlint": "^1.86.0",
-    "oxlint-tsgolint": "^7.0.2003",
+    "oxlint": "^1.96.0",
+    "oxlint-tsgolint": "^7.0.2009",
     "typescript": "^7.0.2",
     "vitest": "^5.0.3"
   },
