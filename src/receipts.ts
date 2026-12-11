@@ -101,6 +101,21 @@ function parseGlovoPrime(email: Email): Receipt | null {
   };
 }
 
+/**
+ * An item link's title. Amazon cuts it ("Name of th..."), but the product
+ * image linked just before carries the whole name in its alt.
+ */
+function linkTitle(link: HTMLElement, previous: string | null): string | null {
+  const text = textOf(link);
+  if (!text) {
+    return link.querySelector('img')?.getAttribute('alt')?.replaceAll(/\s+/g, ' ').trim() || null;
+  }
+  if (text.endsWith('...') && previous?.startsWith(text.slice(0, -3))) {
+    return previous;
+  }
+  return text.length >= 3 ? text : null;
+}
+
 /** Amazon "Ordered:" / "Dispatched:" emails: each item is a linked title, then "Quantity: N"; then the total. */
 function parseAmazonOrder(email: Email): Receipt | null {
   if (!/@amazon\./i.test(email.from) || !/^(ordered|dispatched|shipped)\b/i.test(email.subject)) {
@@ -117,7 +132,7 @@ function parseAmazonOrder(email: Email): Receipt | null {
   for (const el of root.querySelectorAll('a, span')) {
     const quantity = /^Quantity: (\d+)$/.exec(textOf(el))?.[1];
     if (el.tagName === 'A') {
-      title = textOf(el).length >= 3 ? textOf(el) : null;
+      title = linkTitle(el, title);
     } else if (quantity && title) {
       items.push(`${quantity}x ${title}`);
       title = null;

@@ -124,7 +124,8 @@ export function amazonOrderEmail(opts: {
   kind: 'Ordered' | 'Dispatched';
   date: Date;
   total: string;
-  items: [string, number, string][];
+  /** Title as shown (cut with "..."), quantity, price, and the image's alt (the whole name). */
+  items: [string, number, string, string?][];
 }): Email {
   const items = opts.items
     .map(
@@ -132,7 +133,8 @@ export function amazonOrderEmail(opts: {
         name,
         qty,
         price,
-      ]) => `<tr><td align="left"><div><span class="rio-text rio-text-544"><a href="https://www.amazon.es/dp/TEST" target="_blank" >${name}</a></span></div></td></tr>
+        alt,
+      ]) => `${alt === undefined ? '' : `<tr><td class="productImage"><a target="_blank" href="https://www.amazon.es/dp/TEST"><img class="productImage" src="https://example.com/x.jpg" alt="${alt}"></a></td></tr>\n`}<tr><td align="left"><div><span class="rio-text rio-text-544"><a href="https://www.amazon.es/dp/TEST" target="_blank" >${name}</a></span></div></td></tr>
 <tr><td align="left" class="rio-spacer"><div aria-hidden="true">&nbsp;</div></td></tr>
 <tr><td align="left"><div><span class="rio-text rio-text-545">Sold by Amazon.es</span></div></td></tr>
 <tr><td align="left"><div><span class="rio-text rio-text-548">Quantity: ${qty}</span></div></td></tr>
