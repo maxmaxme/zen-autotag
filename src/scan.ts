@@ -197,7 +197,10 @@ function messageHtml(p: {
   ];
   const details = [
     p.via ? `via ${p.via}` : '',
-    p.items.slice(0, 3).join('; ') + (p.items.length > 3 ? ' …' : ''),
+    p.items
+      .slice(0, 3)
+      .map((i) => short(i))
+      .join('; ') + (p.items.length > 3 ? ' …' : ''),
     p.receiptNote ?? '',
   ]
     .filter(Boolean)
@@ -440,6 +443,25 @@ function notice(
 /** A charge that should have a receipt is given this long for the email to arrive. */
 const RECEIPT_WAIT_HOURS = 12;
 
+/** An item name short enough to show next to others (shop titles run to 200 characters). */
+function short(item: string, max = 40): string {
+  return item.length > max ? `${item.slice(0, max - 1).trimEnd()}…` : item;
+}
+
+/**
+ * What was bought, for the comment — only if the comment is empty or just the
+ * bank's copy of the payee ("www.shop" for "Www.shop*ab12"), never yours.
+ */
+function receiptComment(t: Transaction, m: Merchant, r: Receipt): string | null {
+  const own = t.comment && !(t.originalPayee ?? '').toLowerCase().startsWith(t.comment.toLowerCase());
+  if (own) {
+    return t.comment;
+  }
+  const items = r.items.map((i) => short(i.replace(/^1x /, ''))).join('; ');
+  const text = [r.store === m.name ? '' : r.store, items].filter(Boolean).join(' · ');
+  return text || t.comment; // no total cap: ZenMoney stores 1M characters, a big order runs to ~650
+}
+
 /**
  * No receipt for a merchant whose charges all look alike: the classifier
  * would only be guessing from the payee name. So nothing is set; you're asked,
@@ -478,7 +500,7 @@ async function decide(deps: Deps, ctx: Context, t: Transaction): Promise<Decisio
     ...t,
     tag: currentId ? [currentId] : t.tag,
     viewed: true,
-    comment: t.comment || (f.merchant && f.receipt ? `${f.merchant.name} · ${f.receipt.store}` : null),
+    comment: f.merchant && f.receipt ? receiptComment(t, f.merchant, f.receipt) : t.comment,
     changed: Math.floor(Date.now() / 1000),
   };
 

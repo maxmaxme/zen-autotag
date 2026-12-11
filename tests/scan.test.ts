@@ -328,6 +328,31 @@ describe('failures that must not lose or block work', () => {
     mailbox.emails = [];
   });
 
+  it("puts what was bought in the comment, replacing the bank's copy of the payee but never yours", async () => {
+    const glovo = (comment: string, outcome: number) =>
+      tx({
+        payee: 'Glovo 06oct Abc123de',
+        originalPayee: 'Glovo 06oct Abc123de',
+        outcome,
+        date: '2026-10-06',
+        comment,
+      });
+    const { deps, saved } = setup([glovo('glovo 06oct', 7), glovo('for the party', 9)]);
+    deps.gmail = { user: 'u', appPassword: 'p' };
+    const order = (name: string, total: string) =>
+      glovoOrderEmail({
+        store: 'Pets',
+        date: new Date('2026-10-06T07:54:00Z'),
+        total,
+        products: [{ qty: 1, name, price: total }],
+      });
+    mailbox.emails = [order('Dog food', '7,00'), order('Cat food', '9,00')];
+    jev({ choice: 'Food', confidence: 0.9 }, { choice: 'Food', confidence: 0.9 });
+    await scan(deps, new Set());
+    mailbox.emails = [];
+    expect(saved.map((t) => t.comment)).toEqual(['Pets · Dog food', 'for the party']);
+  });
+
   it('tells Jev and you when the receipt is below the charge, and says when there is none', async () => {
     const glovo = (outcome: number) =>
       tx({ payee: 'Glovo 06oct Abc123de', originalPayee: 'Glovo 06oct Abc123de', outcome, date: '2026-10-06' });

@@ -64,9 +64,11 @@ the receipt templates' structure with fake content. Real data only under
 `data/` and `.env` (gitignored).
 
 **Writing to ZenMoney replaces the whole object** — always start from the
-transaction just fetched, change only `tag`, `viewed`, an empty `comment`
-and `changed`. Never touch: transfers (incomeAccount ≠ outcomeAccount),
-viewed transactions, anything before `startDate`, a non-empty comment.
+transaction just fetched, change only `tag`, `viewed`, `comment` (only
+when empty or the bank's copy of the payee — a prefix of `originalPayee`; a
+matched receipt's items go there) and `changed`. Never touch: transfers
+(incomeAccount ≠ outcomeAccount), viewed transactions, anything before
+`startDate`, a comment you wrote.
 
 **Everything from outside is parsed with a valibot schema**, never cast
 with `as` — API responses, database rows, env choices. ZenMoney

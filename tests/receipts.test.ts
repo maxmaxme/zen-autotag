@@ -192,14 +192,14 @@ describe('Amazon receipts', () => {
         date: new Date('2026-09-23T07:25:00Z'),
         total: '57.98',
         items: [
-          ['Item A replacement blades...', 1, '29.99'],
-          ['Item B &amp; case...', 2, '13.99'],
+          ['Item A replacement blades...', 1, '29.99', 'Item A replacement blades for model X, pack of 4'],
+          ['Item B &amp; case...', 2, '13.99', 'Something recommended instead'], // not this item's name
         ],
       }),
     );
     expect(r).toEqual({
       store: 'Amazon',
-      items: ['1x Item A replacement blades...', '2x Item B & case...'],
+      items: ['1x Item A replacement blades for model X, pack of 4', '2x Item B & case...'],
       totalCents: 5798,
       day: '2026-09-23',
     });
